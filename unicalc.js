@@ -475,34 +475,35 @@ function insertSymbol (insertButton)
   }
 }
 
+/**
+ * Populate an `optgroup` element with items from a character map.
+ *
+ * @param {string} id
+ *   ID of the option group
+ * @param {Object} source
+ *   Object mapping characters to macros
+ * @param {string} prefix
+ *   Text to precede the macro. The default is the empty string.
+ * @param {string} suffix
+ *   Text to succeed the macro. The default is the empty string.
+ */
+function populateOptionGroup(id, source, prefix, suffix)
+{
+  var optionGroup = document.getElementById(id);
+  Object.entries(source)
+    .forEach(function(item) {
+      var option = document.createElement('option');
+      option.value = (prefix || '') + item[0] + (suffix || '');
+      option.text = item[1];
+      optionGroup.appendChild(option);
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function() {
   /** @type HTMLOptGroupElement */
-  var ogGreek = document.getElementById('ogGreek');
-  Object.entries(greek_map)
-    .forEach(function(item) {
-      var option = document.createElement('option');
-      option.value = item[0] + ' ';
-      option.text = item[1];
-      ogGreek.appendChild(option);
-    });
-
-  var ogSubscripts = document.getElementById('ogSubscripts');
-  Object.entries(subscript_ASCII2UC_map)
-    .forEach(function(item) {
-      var option = document.createElement('option');
-      option.value = '_' + item[0];
-      option.text = item[1];
-      ogSubscripts.appendChild(option);
-    });
-
-  var ogSuperscripts = document.getElementById('ogSuperscripts');
-  Object.entries(subscript_ASCII2UC_map)
-    .forEach(function(item) {
-      var option = document.createElement('option');
-      option.value = '^' + item[0];
-      option.text = item[1];
-      ogSuperscripts.appendChild(option);
-    });
+  populateOptionGroup('ogGreek', greek_map, '', ' ');
+  populateOptionGroup('ogSubscripts', subscript_ASCII2UC_map, '_')
+  populateOptionGroup('ogSuperscripts', subscript_ASCII2UC_map, '^');
 
   /* Microsoft Edge uses Alt+C to activate Copilot; work around this */
   if (/\bEdge?\b/.test(navigator.userAgent)) {
