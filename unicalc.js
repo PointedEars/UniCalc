@@ -242,14 +242,13 @@ function toASCII (unicode)
   unicode.form.elements["q"].value = ascii;
 }
 
-/* TODO: For Greek letter names, remove leading space whitespace only if it follows a word character */
 var rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter-like>imath)'
   + '|(?<operator>(!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum))'
   + '|\\b(?<root>(sq|cub)rt)\\b'
   + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_]+))'
   + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_^\\][]+))'
-  + '|(?:(?:^|\\s|\\\\)|(?<greek-prefix>[()]))(?<greek>' + Object.keys(greek_map).sort(function(a, b) { return b.length - a.length; }).join('|') + ')'
+  + '|(?:\\\\)?(?<greek>' + Object.keys(greek_map).sort(function(a, b) { return b.length - a.length; }).join('|') + ')'
   + '|\\\\(?<blackboard>[' + Object.keys(blackboard_map).join('') + '])'
   + '|\\\\(?<script>[' + Object.keys(script_map).join('') + '])',
   "gs");
@@ -343,7 +342,7 @@ function toUnicode (ascii)
 
         var superscript_ASCII = groups['superscript-in-braces'] || groups['superscript-standalone'];
         var superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
-          new jsx.regexp.RegExp('(?:^|\\s|\\\\)(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
+          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
           function (match) {
             var groups = this.groups;
             var greek = groups['greek'];
@@ -385,7 +384,7 @@ function toUnicode (ascii)
 
         var subscript_ASCII = groups['subscript-in-braces'] || groups['subscript-standalone'];
         var subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
-          new jsx.regexp.RegExp('(?:^|\\s|\\\\)(?<greek>beta)|.', 'gs'),
+          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
           function(match) {
             var groups = this.groups;
 
@@ -425,7 +424,7 @@ function toUnicode (ascii)
 
       if (groups['greek'])
       {
-        return (groups['greek-prefix'] || '') + greek_map[groups['greek']];
+        return greek_map[groups['greek']];
       }
 
       return match;
