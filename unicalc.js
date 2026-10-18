@@ -242,6 +242,17 @@ function toASCII (unicode)
   unicode.form.elements["q"].value = ascii;
 }
 
+/**
+ * Convert the keys of an object to content of a RegExp character class.
+ *
+ * @param {Object} map
+ * @returns {string}
+ */
+function toCharClassContent (map)
+{
+  return Object.keys(map).join('');
+}
+
 var rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter-like>imath)'
   + '|(?<operator>(!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum))'
@@ -249,8 +260,8 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_]+))'
   + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_^\\][]+))'
   + '|(?:\\\\)?(?<greek>' + Object.keys(greek_map).sort(function(a, b) { return b.length - a.length; }).join('|') + ')'
-  + '|\\\\(?<blackboard>[' + Object.keys(blackboard_map).join('') + '])'
-  + '|\\\\(?<script>[' + Object.keys(script_map).join('') + '])',
+  + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
+  + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])',
   "gs");
 
 /**
