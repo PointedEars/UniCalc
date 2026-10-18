@@ -145,6 +145,12 @@ Object.switch = function (obj) {
 var superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
 var subscript_UC2ASCII_map = Object.switch(subscript_ASCII2UC_map);
 
+var combining_map = {
+  'dot':  '\u0307',  /* U+0307 COMBINING DOT ABOVE */
+  'ddot': '\u0308',  /* U+0308 COMBINING DIAERESIS */
+  'vec':  '\u20D7'   /* U+20D7 COMBINING RIGHT ARROW ABOVE */
+};
+
 var rxUC2ASCII = jsx.regexp.RegExp(
   "(?<operator>[−×∕])|(?<root>[√])|(?<delim>'+)"
   + "|(?<superscript>[⁰ⁱ¹²³\\u2074-\\u207e]+)"
@@ -253,16 +259,48 @@ function toCharClassContent (map)
   return Object.keys(map).join('');
 }
 
+/**
+ * Comparator to sort strings by length in descending order (longest first).
+ *
+ * To be used as first argument of {@link Array.prototype.sort()}.
+ *
+ * @param {string} a
+ * @param {string} b
+ * @returns {int}
+ *  A value less than `0` if `a` is longer than `b`;
+ *  a value greater than `0` if `b` is longer than `a`;
+ *  `0` otherwise.
+ */
+function sortByLengthDesc (a, b)
+{
+  return b.length - a.length;
+}
+
+/**
+ * Convert the keys of an object to a RegExp alternation expression.
+ *
+ * @param {Object} map
+ * @returns {string}
+ */
+function toAlternation(map)
+{
+  return Object.keys(map).sort(sortByLengthDesc).join('|');
+}
+
+var combining_map_alt = toAlternation(combining_map);
 var rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter-like>imath)'
-  + '|(?<operator>(!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum))'
-  + '|\\b(?<root>(sq|cub)rt)\\b'
   + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_]+))'
   + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_^\\][]+))'
-  + '|(?:\\\\)?(?<greek>' + Object.keys(greek_map).sort(function(a, b) { return b.length - a.length; }).join('|') + ')'
+  + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
   + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
-  + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])',
-  "gs");
+  + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])'
+  + '|\\b(?<root>(sq|cub)rt)\\b'
+  + '|\\\\(?<combining-macro>' + combining_map_alt + ')\\s(?<combining-arg>\\\\{(?<combining-arg-in-braces>.+?)\\\\}|.)'
+  + '|\\s?(?<combining>' + combining_map_alt + ')'
+  + '|(?<operator>(!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum))',
+  "gs"
+);
 
 /**
  * Return the Unicode equivalent for a LaTeX-like formula.
@@ -436,6 +474,15 @@ function toUnicode (ascii)
       if (groups['greek'])
       {
         return greek_map[groups['greek']];
+      }
+
+      if (groups['combining-macro']) {
+        return (groups['combining-arg-in-braces'] | groups['combining-arg'])
+          + combining_map[groups['combining-macro']];
+      }
+
+      if (groups['combining']) {
+        return combining_map[groups['combining']];
       }
 
       return match;
