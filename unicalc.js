@@ -299,6 +299,8 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|\\b(?<root>(sq|cub)rt)\\b'
   + '|\\\\(?<combining-macro>' + combining_map_alt + ')\\s(?<combining-arg>\\\\{(?<combining-arg-in-braces>.+?)\\\\}|.)'
   + '|\\s?(?<combining>' + combining_map_alt + ')'
+  + '|(?<braket><(?<bra-content>[^=-\\s].*?)\\|(?:(?<braket-ket-content>.+?)>)?)'
+  + '|(?<ket>\\|(?<ket-content>[^-\\s].*?)>)'
   + '|(?<operator>(!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum))',
   "gs"
 );
@@ -323,6 +325,19 @@ function toUnicode (ascii)
         return jsx.object.getProperty({
           'imath': 'ⅈ'
         }, groups['letter-like']);
+      }
+
+      if (groups['braket'])
+      {
+        return '〈' + toUnicode(groups['bra-content']) + '|'
+          + (groups['braket-ket-content']
+              ? toUnicode(groups['braket-ket-content']) + '〉'
+              : '');
+      }
+
+      if (groups['ket'])
+      {
+        return '|' + toUnicode(groups['ket-content']) + '〉';
       }
 
       if (groups['operator-macro'])
