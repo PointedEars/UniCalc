@@ -1,7 +1,9 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-undef */
 
-var blackboard_map = jsx.object.getDataObject({
+var _getDataObject = jsx.object.getDataObject;
+
+var blackboard_map = _getDataObject({
   'C': 'ℂ',
   'H': 'ℍ',
   'N': 'ℕ',
@@ -69,7 +71,7 @@ var greek_map = {
   'Omega': 'Ω'
 };
 
-var script_map = jsx.object.getDataObject({
+var script_map = _getDataObject({
   'L': 'ℒ'
 });
 
