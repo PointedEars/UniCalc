@@ -71,6 +71,61 @@ var greek_map = {
   'Omega': 'Ω'
 };
 
+var letterlike_map = {
+  'imath': 'ⅈ'
+};
+
+var operator_map = {
+  '!=': '≠',
+  ':=': '≔',
+  '=:': '≕',
+  '==': '≡',
+  '<<': '≪',
+  '>>': '≫',
+  '<=': '≤',
+  '>=': '≥',
+  '>=<': '⋛',
+  '->': '→',
+  '-->': '→',
+  '<-': '←',
+  '<--': '←',
+  '<->': '↔',
+  '<-->': '↔',
+  '|->': '↦',
+  '=>': '⇒',
+  '==>': '⇒',
+  '<==': '⇐',
+  '<=>': '⋚',
+  '<==>': '⇔',
+  '^!': 'ᵎ',
+  '+-': '±',
+  '-+': '∓',
+  '(+)': '⊕',
+  "-": "−",
+  "*": "×",
+  '.': '⋅',
+  '(X)': '⊗',
+  "/": "∕", /* U+2215 DIVISION SLASH */
+  '\\': '∖'
+};
+
+var operator_macro_map = {
+  'approx': '≈',
+  'not in': '∉',
+  'notin': '∉',
+  'inf': '∞',
+  'infty': '∞',
+  'infinity': '∞',
+  'int': '∫',
+  'neq': '≠',
+  'ne': '≠',
+  'in': '∈',
+  'ne': '≠',
+  'partial': '∂',
+  'Box': '□', /* U+25A1 WHITE SQUARE */
+  'sum': '∑'
+};
+
 var script_map = _getDataObject({
   'L': 'ℒ'
 });
@@ -321,12 +376,9 @@ function toUnicode (ascii)
     function (match) {
       var groups = this.groups;
 
-      /* TODO: Move all character-mapping objects out of this function */
       if (groups['letter-like'])
       {
-        return jsx.object.getProperty({
-          'imath': 'ⅈ'
-        }, groups['letter-like']);
+        return jsx.object.getProperty(letterlike_map, groups['letter-like']);
       }
 
       if (groups["subscript"])
@@ -478,59 +530,12 @@ function toUnicode (ascii)
 
       if (groups["operator"])
       {
-        return jsx.object.getProperty({
-          '!=': '≠',
-          ':=': '≔',
-          '=:': '≕',
-          '==': '≡',
-          '<<': '≪',
-          '>>': '≫',
-          '<=': '≤',
-          '>=': '≥',
-          '>=<': '⋛',
-          '->': '→',
-          '-->': '→',
-          '<-': '←',
-          '<--': '←',
-          '<->': '↔',
-          '<-->': '↔',
-          '|->': '↦',
-          '=>': '⇒',
-          '==>': '⇒',
-          '<==': '⇐',
-          '<=>': '⋚',
-          '<==>': '⇔',
-          '^!': 'ᵎ',
-          '+-': '±',
-          '-+': '∓',
-          '(+)': '⊕',
-          "-": "−",
-          "*": "×",
-          '.': '⋅',
-          '(X)': '⊗',
-          "/": "∕",    /* U+2215 DIVISION SLASH */
-          '\\': '∖'    /* U+2216 SET MINUS */
-        }, groups["operator"]);
+        return jsx.object.getProperty(operator_map, groups["operator"]);
       }
 
       if (groups['operator-macro'])
       {
-        return jsx.object.getProperty({
-          'approx': '≈',
-          'not in': '∉',
-          'notin': '∉',
-          'inf': '∞',
-          'infty': '∞',
-          'infinity': '∞',
-          'int': '∫',
-          'neq': '≠',
-          'ne': '≠',
-          'in': '∈',
-          'ne': '≠',
-          'partial': '∂',
-          'Box': '□',  /* U+25A1 WHITE SQUARE */
-          'sum': '∑'
-        }, groups['operator-macro']);
+        return jsx.object.getProperty(operator_macro_map, groups['operator-macro']);
       }
 
       return match;
