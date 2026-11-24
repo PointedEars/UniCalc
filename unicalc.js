@@ -110,7 +110,19 @@ var operator_map = {
 };
 
 var operator_macro_map = {
+  'neg': '¬',
+  'and': '∧',
+  'or': '∨',
   'approx': '≈',
+  'BigCap': '⋂',
+  'BigCup': '⋃',
+  'cap': '∩',
+  'cup': '∪',
+  'complement': '∁',  /* U+2201 COMPLEMENT */
+  'emptyset': '∅',    /* U+2205 EMPTY SET */
+  'exists': '∃',
+  'nexists': '∄',
+  'forall': '∀',
   'not in': '∉',
   'notin': '∉',
   'inf': '∞',
@@ -122,7 +134,15 @@ var operator_macro_map = {
   'in': '∈',
   'ne': '≠',
   'partial': '∂',
-  'Box': '□', /* U+25A1 WHITE SQUARE */
+  'subset': '⊂',
+  'subseteq' : '⊆',
+  'supset': '⊃',
+  'supseteq': '⊇',
+  'true': '⊤',   /* U+22A4 DOWN TACK */
+  'false': '⊥',  /* U+22A5 UP TACK */
+  'nabla': '∇',
+  'del': '∇',
+  'Box': '□',    /* U+25A1 WHITE SQUARE */
   'sum': '∑'
 };
 
@@ -358,7 +378,7 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|(?<braket><(?<bra-content>[^=-\\s].*?)\\|(?:(?<braket-ket-content>.+?)>)?)'
   + '|(?<ket>\\|(?<ket-content>[^-\\s].*?)>)'
   + '|(?<operator>!=|:=|=:|<<|>>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))'
-  + '|(?:\\\\|\\b)(?<operator-macro>approx|Box|neq?|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|partial|sum)\\s?',
+  + '|(?:\\\\|\\b)(?<operator-macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|subset(?:eq)?|sum|supset(?:eq)?|true)',
   "gs"
 );
 
