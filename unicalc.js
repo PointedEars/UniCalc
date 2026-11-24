@@ -11,10 +11,11 @@ var blackboard_map = jsx.object.getDataObject({
   'Z': 'ℤ'
 });
 
-var script_map = jsx.object.getDataObject({
-  'L': 'ℒ'
-});
-
+var combining_map = {
+  'dot':  '\u0307',  /* U+0307 COMBINING DOT ABOVE */
+  'ddot': '\u0308',  /* U+0308 COMBINING DIAERESIS */
+  'vec':  '\u20D7'   /* U+20D7 COMBINING RIGHT ARROW ABOVE */
+};
 
 var greek_map = {
   'alpha': 'α',
@@ -68,28 +69,9 @@ var greek_map = {
   'Omega': 'Ω'
 };
 
-var superscript_ASCII2UC_map = {
-  "0": "⁰",
-  "1": "¹",
-  "2": "²",
-  "3": "³",
-  "=": "⁼",
-  "(": "⁽",
-  ")": "⁾",
-  "+": "⁺",
-  "-": "⁻",
-  'T': 'ᵀ',
-  'a': 'ᵃ',
-  'alpha': 'ᵅ',
-  'b': 'ᵇ',
-  'g': 'ᵍ',
-  'i': 'ⁱ',
-  'k': 'ᵏ',
-  'n': 'ⁿ',
-  'x': 'ˣ',
-  'beta': 'ᵝ',
-  'inf': '\u1AB2' /* U+1AB2 COMBINING INFINITY */
-};
+var script_map = jsx.object.getDataObject({
+  'L': 'ℒ'
+});
 
 var subscript_ASCII2UC_map = {
   "0": "₀",
@@ -114,6 +96,29 @@ var subscript_ASCII2UC_map = {
   's': 'ₛ',
   't': 'ₜ',
   'x': 'ₓ'
+};
+
+var superscript_ASCII2UC_map = {
+  "0": "⁰",
+  "1": "¹",
+  "2": "²",
+  "3": "³",
+  "=": "⁼",
+  "(": "⁽",
+  ")": "⁾",
+  "+": "⁺",
+  "-": "⁻",
+  'T': 'ᵀ',
+  'a': 'ᵃ',
+  'alpha': 'ᵅ',
+  'b': 'ᵇ',
+  'g': 'ᵍ',
+  'i': 'ⁱ',
+  'k': 'ᵏ',
+  'n': 'ⁿ',
+  'x': 'ˣ',
+  'beta': 'ᵝ',
+  'inf': '\u1AB2' /* U+1AB2 COMBINING INFINITY */
 };
 
 /**
@@ -143,14 +148,8 @@ Object.switch = function (obj) {
   return switched;
 };
 
-var superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
 var subscript_UC2ASCII_map = Object.switch(subscript_ASCII2UC_map);
-
-var combining_map = {
-  'dot':  '\u0307',  /* U+0307 COMBINING DOT ABOVE */
-  'ddot': '\u0308',  /* U+0308 COMBINING DIAERESIS */
-  'vec':  '\u20D7'   /* U+20D7 COMBINING RIGHT ARROW ABOVE */
-};
+var superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
 
 var rxUC2ASCII = jsx.regexp.RegExp(
   "(?<operator>[−×∕])|(?<root>[√])|(?<delim>'+)"
@@ -291,8 +290,8 @@ function toAlternation(map)
 var combining_map_alt = toAlternation(combining_map);
 var rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter-like>imath)'
-  + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
   + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_,;.?!^\\][]+))'
+  + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
   + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
   + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
   + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])'
@@ -326,54 +325,6 @@ function toUnicode (ascii)
         return jsx.object.getProperty({
           'imath': 'ⅈ'
         }, groups['letter-like']);
-      }
-
-      if (groups["superscript"])
-      {
-        var superscript_all_converted = true;
-
-        var superscript_ASCII = groups['superscript-in-braces'] || groups['superscript-standalone'];
-        var superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
-          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
-          function (superscriptMatch) {
-            var groups = this.groups;
-            var greek = groups['greek'];
-            if (greek && greek in superscript_ASCII2UC_map)
-            {
-              return superscript_ASCII2UC_map[greek];
-            }
-
-            if (superscriptMatch in superscript_ASCII2UC_map)
-            {
-              return superscript_ASCII2UC_map[superscriptMatch];
-            }
-
-            if (/[4-9]/.test(superscriptMatch))
-            {
-              return String.fromCharCode(superscriptMatch.charCodeAt(0) - 0x30 + 0x2070);
-            }
-
-            if (superscriptMatch == ' ')
-            {
-              return superscriptMatch;
-            }
-
-            superscript_all_converted = false;
-
-            return superscriptMatch;
-          });
-
-        if (!superscript_all_converted)
-        {
-          if (groups['superscript-in-braces'])
-          {
-            return '^{' + toUnicode(superscript_ASCII) + '}';
-          }
-
-          return '^' + superscript_ASCII;
-        }
-
-        return superscript_UC;
       }
 
       if (groups["subscript"])
@@ -424,6 +375,54 @@ function toUnicode (ascii)
         }
 
         return subscript_UC;
+      }
+
+      if (groups["superscript"])
+      {
+        var superscript_all_converted = true;
+
+        var superscript_ASCII = groups['superscript-in-braces'] || groups['superscript-standalone'];
+        var superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
+          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
+          function (superscriptMatch) {
+            var groups = this.groups;
+            var greek = groups['greek'];
+            if (greek && greek in superscript_ASCII2UC_map)
+            {
+              return superscript_ASCII2UC_map[greek];
+            }
+
+            if (superscriptMatch in superscript_ASCII2UC_map)
+            {
+              return superscript_ASCII2UC_map[superscriptMatch];
+            }
+
+            if (/[4-9]/.test(superscriptMatch))
+            {
+              return String.fromCharCode(superscriptMatch.charCodeAt(0) - 0x30 + 0x2070);
+            }
+
+            if (superscriptMatch == ' ')
+            {
+              return superscriptMatch;
+            }
+
+            superscript_all_converted = false;
+
+            return superscriptMatch;
+          });
+
+        if (!superscript_all_converted)
+        {
+          if (groups['superscript-in-braces'])
+          {
+            return '^{' + toUnicode(superscript_ASCII) + '}';
+          }
+
+          return '^' + superscript_ASCII;
+        }
+
+        return superscript_UC;
       }
 
       if (groups['greek'])
