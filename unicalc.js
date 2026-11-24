@@ -291,8 +291,8 @@ function toAlternation(map)
 var combining_map_alt = toAlternation(combining_map);
 var rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter-like>imath)'
-  + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_]+))'
-  + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_^\\][]+))'
+  + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
+  + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_,;.?!^\\][]+))'
   + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
   + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
   + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])'
@@ -301,8 +301,8 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|\\s?(?<combining>' + combining_map_alt + ')'
   + '|(?<braket><(?<bra-content>[^=-\\s].*?)\\|(?:(?<braket-ket-content>.+?)>)?)'
   + '|(?<ket>\\|(?<ket-content>[^-\\s].*?)>)'
-  + '|(?<operator>!=|:=|=:|<?==>|<==|<=|>=|<?-->|<--|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))'
-  + '|(?:\\\\|\\b)(?<operator-macro>approx|neq?|int|(?:not ?)?in|partial|sum)',
+  + '|(?<operator>!=|:=|=:|<<|>>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))'
+  + '|(?:\\\\|\\b)(?<operator-macro>approx|Box|neq?|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|partial|sum)\\s?',
   "gs"
 );
 
