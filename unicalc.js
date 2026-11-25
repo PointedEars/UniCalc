@@ -132,7 +132,6 @@ var operator_macro_map = {
   'neq': '≠',
   'ne': '≠',
   'in': '∈',
-  'ne': '≠',
   'partial': '∂',
   'subset': '⊂',
   'subseteq' : '⊆',
@@ -409,8 +408,6 @@ function toUnicode (ascii)
         var subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
           new jsx.regexp.RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
           function (subscriptMatch) {
-            var groups = this.groups;
-
             var groups = this.groups;
             var greek = groups['greek'];
             if (greek && greek in subscript_ASCII2UC_map)

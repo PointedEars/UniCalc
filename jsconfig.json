@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "ES5",
+    "module": "none",
+    "checkJs": false,
+    "allowJs": true,
+    "moduleResolution": "classic",
+    "ignoreDeprecations": "6.0",
+    "noEmit": true
+  },
+  "include": [
+    "../regexp.js",
+    "../index.d.ts",
+    "**/*.js"
+  ]
+}
