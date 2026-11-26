@@ -1,5 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
+import stylistic from "@stylistic/eslint-plugin";
+import functionBraceStyle from "./eslint-rules/function-brace-style.mjs";
 
 export default [
   {
@@ -15,6 +17,29 @@ export default [
     files: ["**/*.js"],
     languageOptions: {
       sourceType: "script"
+    },
+    plugins: {
+      "@stylistic": stylistic,
+      local: {
+        meta: {
+          name: "unicalc-local"
+        },
+        rules: {
+          "function-brace-style": functionBraceStyle
+        }
+      }
+    },
+    rules: {
+      "@stylistic/space-before-function-paren": [
+        "error",
+        {
+          anonymous: "always",
+          named: "always",
+          asyncArrow: "ignore",
+          catch: "ignore"
+        }
+      ],
+      "local/function-brace-style": "error"
     }
   },
 ];

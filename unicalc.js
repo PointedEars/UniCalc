@@ -366,7 +366,7 @@ function sortByLengthDesc (a, b)
  * @param {Object} map
  * @returns {string}
  */
-function toAlternation(map)
+function toAlternation (map)
 {
   return Object.keys(map).sort(sortByLengthDesc).join('|');
 }
@@ -622,11 +622,11 @@ function insertSymbol (insertButton)
  * @param {string} suffix
  *   Text to succeed the macro. The default is the empty string.
  */
-function populateOptionGroup(id, source, prefix, suffix)
+function populateOptionGroup (id, source, prefix, suffix)
 {
   var optionGroup = document.getElementById(id);
   Object.entries(source)
-    .forEach(function(item) {
+    .forEach(function (item) {
       var option = document.createElement('option');
       option.value = (prefix || '') + item[0] + (suffix || '');
       option.text = item[1];
@@ -634,7 +634,7 @@ function populateOptionGroup(id, source, prefix, suffix)
     });
 }
 
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   /** @type HTMLOptGroupElement */
   populateOptionGroup('ogGreek', greek_map, '', ' ');
   populateOptionGroup('ogSubscripts', subscript_ASCII2UC_map, '_')
