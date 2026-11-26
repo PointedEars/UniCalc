@@ -5,6 +5,7 @@ var _getDataObject = jsx.object.getDataObject;
 
 var blackboard_map = _getDataObject({
   'C': 'ℂ',
+  'E': '𝔼',  /* U+1D53C MATHEMATICAL DOUBLE-STRUCK CAPITAL E */
   'H': 'ℍ',
   'N': 'ℕ',
   'P': 'ℙ',
