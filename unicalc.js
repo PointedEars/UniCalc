@@ -98,7 +98,6 @@ var operator_map = {
   '<==': '⇐',
   '<=>': '⋚',
   '<==>': '⇔',
-  '^!': 'ᵎ',
   '+-': '±',
   '-+': '∓',
   '(+)': '⊕',
@@ -377,7 +376,7 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|\\s?(?<combining>' + combining_map_alt + ')'
   + '|(?<braket><(?<bra-content>[^=-\\s].*?)\\|(?:(?<braket-ket-content>.+?)>)?)'
   + '|(?<ket>\\|(?<ket-content>[^-\\s].*?)>)'
-  + '|(?<operator>!=|:=|=:|<<|>>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\^!|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))'
+  + '|(?<operator>!=|:=|=:|<<|>>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|[*.])(?=\\s|$))'
   + '|(?:\\\\|\\b)(?<operator-macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|subset(?:eq)?|sum|supset(?:eq)?|true)',
   "gs"
 );
