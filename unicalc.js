@@ -373,19 +373,19 @@ function toAlternation (map)
 
 var combining_map_alt = toAlternation(combining_map);
 var rxASCII2UC = jsx.regexp.RegExp(
-  '(?:^|\\s|\\\\)(?<letter-like>imath)'
-  + '|_(?<subscript>\\{(?<subscript-in-braces>.+?)\\}|(?<subscript-standalone>[^\\s*/(){}_,;.?!^\\][]+))'
-  + '|\\^(?<superscript>\\{(?<superscript-in-braces>.+?)\\}|(?<superscript-standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
+  '(?:^|\\s|\\\\)(?<letter_like>imath)'
+  + '|_(?<subscript>\\{(?<subscript_in_braces>.+?)\\}|(?<subscript_standalone>[^\\s*/(){}_,;.?!^\\][]+))'
+  + '|\\^(?<superscript>\\{(?<superscript_in_braces>.+?)\\}|(?<superscript_standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
   + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
   + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
   + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])'
   + '|\\b(?<root>(sq|cub)rt)\\b'
-  + '|\\\\(?<combining-macro>' + combining_map_alt + ')\\s(?<combining-arg>\\\\{(?<combining-arg-in-braces>.+?)\\\\}|.)'
+  + '|\\\\(?<combining_macro>' + combining_map_alt + ')\\s(?<combining_arg>\\\\{(?<combining_arg_in_braces>.+?)\\\\}|.)'
   + '|\\s?(?<combining>' + combining_map_alt + ')'
-  + '|(?<braket><(?<bra-content>[^=-\\s].*?)\\|(?:(?<braket-ket-content>.+?)>)?)'
-  + '|(?<ket>\\|(?<ket-content>[^-\\s].*?)>)'
+  + '|(?<braket><(?<bra_content>[^=-\\s].*?)\\|(?:(?<braket_ket_content>.+?)>)?)'
+  + '|(?<ket>\\|(?<ket_content>[^-\\s].*?)>)'
   + '|(?<operator>!=|:=|=:|<<|>>|<=/=>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|\\.{3}|[*.])(?=\\s|$))'
-  + '|(?:\\\\|\\b)(?<operator-macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)',
+  + '|(?:\\\\|\\b)(?<operator_macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)',
   "gs"
 );
 
@@ -403,16 +403,16 @@ function toUnicode (ascii)
     function (match) {
       var groups = this.groups;
 
-      if (groups['letter-like'])
+      if (groups['letter_like'])
       {
-        return jsx.object.getProperty(letterlike_map, groups['letter-like']);
+        return jsx.object.getProperty(letterlike_map, groups['letter_like']);
       }
 
       if (groups["subscript"])
       {
         var subscript_all_converted = true;
 
-        var subscript_ASCII = groups['subscript-in-braces'] || groups['subscript-standalone'];
+        var subscript_ASCII = groups['subscript_in_braces'] || groups['subscript_standalone'];
         var subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
           new jsx.regexp.RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
           function (subscriptMatch) {
@@ -445,7 +445,7 @@ function toUnicode (ascii)
 
         if (!subscript_all_converted)
         {
-          if (groups['subscript-in-braces'])
+          if (groups['subscript_in_braces'])
           {
             return '_{' + toUnicode(subscript_ASCII) + '}';
           }
@@ -460,7 +460,7 @@ function toUnicode (ascii)
       {
         var superscript_all_converted = true;
 
-        var superscript_ASCII = groups['superscript-in-braces'] || groups['superscript-standalone'];
+        var superscript_ASCII = groups['superscript_in_braces'] || groups['superscript_standalone'];
         var superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
           new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
           function (superscriptMatch) {
@@ -493,7 +493,7 @@ function toUnicode (ascii)
 
         if (!superscript_all_converted)
         {
-          if (groups['superscript-in-braces'])
+          if (groups['superscript_in_braces'])
           {
             return '^{' + toUnicode(superscript_ASCII) + '}';
           }
@@ -530,10 +530,10 @@ function toUnicode (ascii)
         }
       }
 
-      if (groups['combining-macro'])
+      if (groups['combining_macro'])
       {
-        return (groups['combining-arg-in-braces'] || groups['combining-arg'])
-          + combining_map[groups['combining-macro']];
+        return (groups['combining_arg_in_braces'] || groups['combining_arg'])
+          + combining_map[groups['combining_macro']];
       }
 
       if (groups['combining']) {
@@ -542,15 +542,15 @@ function toUnicode (ascii)
 
       if (groups['braket'])
       {
-        return '〈' + toUnicode(groups['bra-content']) + '|'
-          + (groups['braket-ket-content']
-              ? toUnicode(groups['braket-ket-content']) + '〉'
+        return '〈' + toUnicode(groups['bra_content']) + '|'
+          + (groups['braket_ket_content']
+              ? toUnicode(groups['braket_ket_content']) + '〉'
               : '');
       }
 
       if (groups['ket'])
       {
-        return '|' + toUnicode(groups['ket-content']) + '〉';
+        return '|' + toUnicode(groups['ket_content']) + '〉';
       }
 
       if (groups["operator"])
@@ -558,9 +558,9 @@ function toUnicode (ascii)
         return jsx.object.getProperty(operator_map, groups["operator"]);
       }
 
-      if (groups['operator-macro'])
+      if (groups['operator_macro'])
       {
-        return jsx.object.getProperty(operator_macro_map, groups['operator-macro']);
+        return jsx.object.getProperty(operator_macro_map, groups['operator_macro']);
       }
 
       return match;
