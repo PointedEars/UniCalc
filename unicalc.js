@@ -1,9 +1,9 @@
 /* eslint-disable no-unused-vars */
 /* eslint-disable no-undef */
 
-var _getDataObject = jsx.object.getDataObject;
+const _getDataObject = jsx.object.getDataObject;
 
-var blackboard_map = _getDataObject({
+const blackboard_map = _getDataObject({
   'C': 'ℂ',
   'E': '𝔼',  /* U+1D53C MATHEMATICAL DOUBLE-STRUCK CAPITAL E */
   'H': 'ℍ',
@@ -14,13 +14,13 @@ var blackboard_map = _getDataObject({
   'Z': 'ℤ'
 });
 
-var combining_map = {
+const combining_map = {
   'dot':  '\u0307',  /* U+0307 COMBINING DOT ABOVE */
   'ddot': '\u0308',  /* U+0308 COMBINING DIAERESIS */
   'vec':  '\u20D7'   /* U+20D7 COMBINING RIGHT ARROW ABOVE */
 };
 
-var greek_map = {
+const greek_map = {
   'alpha': 'α',
   'beta': 'β',
   'gamma': 'γ',
@@ -72,11 +72,11 @@ var greek_map = {
   'Omega': 'Ω'
 };
 
-var letterlike_map = {
+const letterlike_map = {
   'imath': 'ⅈ'
 };
 
-var operator_map = {
+const operator_map = {
   '!=': '≠',
   ':=': '≔',
   '=:': '≕',
@@ -111,7 +111,7 @@ var operator_map = {
   '\\': '∖'
 };
 
-var operator_macro_map = {
+const operator_macro_map = {
   'neg': '¬',
   'and': '∧',
   'or': '∨',
@@ -153,11 +153,11 @@ var operator_macro_map = {
   'sum': '∑'
 };
 
-var script_map = _getDataObject({
+const script_map = _getDataObject({
   'L': 'ℒ'
 });
 
-var subscript_ASCII2UC_map = {
+const subscript_ASCII2UC_map = {
   "0": "₀",
   "1": "₁",
   "2": "₂",
@@ -182,7 +182,7 @@ var subscript_ASCII2UC_map = {
   'x': 'ₓ'
 };
 
-var superscript_ASCII2UC_map = {
+const superscript_ASCII2UC_map = {
   "0": "⁰",
   "1": "¹",
   "2": "²",
@@ -215,11 +215,10 @@ var superscript_ASCII2UC_map = {
  * @param {Object} obj Source object
  * @returns {Object}
  */
-Object.switch = function (obj) {
-  var switched = Object.create(obj);
-
-  Object.keys(obj).forEach(function (key) {
-    var value = obj[key];
+Object.switch = (obj) => {
+  const switched = Object.create(obj);
+  Object.keys(obj).forEach((key) => {
+    const value = obj[key];
     if (value in switched) {
       throw new jsx.object.ObjectError('A property with the name "' + value
         + '" already exists and would be overwritten by switching property names and values.'
@@ -232,10 +231,10 @@ Object.switch = function (obj) {
   return switched;
 };
 
-var subscript_UC2ASCII_map = Object.switch(subscript_ASCII2UC_map);
-var superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
+const subscript_UC2ASCII_map = Object.switch(subscript_ASCII2UC_map);
+const superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
 
-var rxUC2ASCII = jsx.regexp.RegExp(
+const rxUC2ASCII = jsx.regexp.RegExp(
   "(?<operator>[−×∕])|(?<root>[√])|(?<delim>'+)"
   + "|(?<superscript>[⁰ⁱ¹²³\\u2074-\\u207e]+)"
   + "|(?<subscript>[\\u2080-\\u208e]+)"
@@ -244,10 +243,10 @@ var rxUC2ASCII = jsx.regexp.RegExp(
 
 function toASCII (unicode)
 {
-  var ascii = new jsx.regexp.String(unicode.value).replace(
+  const ascii = new jsx.regexp.String(unicode.value).replace(
     rxUC2ASCII,
     function (match) {
-      var groups = this.groups;
+      const groups = this.groups;
       if (groups["operator"])
       {
         switch (match)
@@ -273,7 +272,7 @@ function toASCII (unicode)
 
       if (groups["superscript"])
       {
-        var superscript = match.replace(
+        const superscript = match.replace(
           /./g,
           function (match) {
             if (match in superscript_UC2ASCII_map) {
@@ -295,7 +294,9 @@ function toASCII (unicode)
 
       if (groups["subscript"])
       {
-        var subscript = match.replace(/./g, function (match) {
+        const subscript = match.replace(
+          /./g,
+          function (match) {
             if (match in subscript_UC2ASCII_map) {
               return subscript_UC2ASCII_map[match];
             }
@@ -305,17 +306,17 @@ function toASCII (unicode)
             {
               return String.fromCharCode(
                 0x30 + (match.charCodeAt(0) - 0x2080));
-          }
+            }
 
-          return match;
-        });
+            return match;
+          });
 
         return "_{" + subscript + "}";
       }
 
       if (groups["greek"])
       {
-        var greek_map = {
+        const greek_map = {
           'α': 'alpha',
           'γ': "gamma",
           'η': 'eta',
@@ -365,8 +366,8 @@ function toAlternation (map)
   return Object.keys(map).sort(sortByLengthDesc).join('|');
 }
 
-var combining_map_alt = toAlternation(combining_map);
-var rxASCII2UC = jsx.regexp.RegExp(
+const combining_map_alt = toAlternation(combining_map);
+const rxASCII2UC = jsx.regexp.RegExp(
   '(?:^|\\s|\\\\)(?<letter_like>imath)'
   + '|_(?<subscript>\\{(?<subscript_in_braces>.+?)\\}|(?<subscript_standalone>[^\\s*/(){}_,;.?!^\\][]+))'
   + '|\\^(?<superscript>\\{(?<superscript_in_braces>.+?)\\}|(?<superscript_standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
@@ -392,10 +393,10 @@ var rxASCII2UC = jsx.regexp.RegExp(
  */
 function toUnicode (ascii)
 {
-  var unicode = new jsx.regexp.String(ascii).replace(
+  const unicode = new jsx.regexp.String(ascii).replace(
     rxASCII2UC,
     function (match) {
-      var groups = this.groups;
+      const groups = this.groups;
 
       if (groups['letter_like'])
       {
@@ -404,14 +405,14 @@ function toUnicode (ascii)
 
       if (groups["subscript"])
       {
-        var subscript_all_converted = true;
+        let subscript_all_converted = true;
 
-        var subscript_ASCII = groups['subscript_in_braces'] || groups['subscript_standalone'];
-        var subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
+        const subscript_ASCII = groups['subscript_in_braces'] || groups['subscript_standalone'];
+        const subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
           new jsx.regexp.RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
           function (subscriptMatch) {
-            var groups = this.groups;
-            var greek = groups['greek'];
+            const groups = this.groups;
+            const greek = groups['greek'];
             if (greek && greek in subscript_ASCII2UC_map)
             {
               return subscript_ASCII2UC_map[greek];
@@ -452,14 +453,14 @@ function toUnicode (ascii)
 
       if (groups["superscript"])
       {
-        var superscript_all_converted = true;
+        let superscript_all_converted = true;
 
-        var superscript_ASCII = groups['superscript_in_braces'] || groups['superscript_standalone'];
-        var superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
+        const superscript_ASCII = groups['superscript_in_braces'] || groups['superscript_standalone'];
+        const superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
           new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
           function (superscriptMatch) {
-            var groups = this.groups;
-            var greek = groups['greek'];
+            const groups = this.groups;
+            const greek = groups['greek'];
             if (greek && greek in superscript_ASCII2UC_map)
             {
               return superscript_ASCII2UC_map[greek];
@@ -593,11 +594,11 @@ function calc (form)
  */
 function insertSymbol (insertButton)
 {
-  var form = insertButton.form;
-  var asciiControl = form.elements['ascii'];
-  var selectedValue = form.elements['symbol'].value;
+  const form = insertButton.form;
+  const asciiControl = form.elements['ascii'];
+  const selectedValue = form.elements['symbol'].value;
   if (selectedValue != '') {
-    var currentValue = asciiControl.value;
+    const currentValue = asciiControl.value;
     asciiControl.value = currentValue.substring(0, asciiControl.selectionStart)
       + selectedValue + currentValue.substring(asciiControl.selectionEnd);
     updateUnicode(asciiControl);
@@ -618,17 +619,17 @@ function insertSymbol (insertButton)
  */
 function populateOptionGroup (id, source, prefix, suffix)
 {
-  var optionGroup = document.getElementById(id);
+  const optionGroup = document.getElementById(id);
   Object.entries(source)
-    .forEach(function (item) {
-      var option = document.createElement('option');
-      option.value = (prefix || '') + item[0] + (suffix || '');
-      option.text = item[1];
+    .forEach(([key, value]) => {
+      const option = document.createElement('option');
+      option.value = (prefix || '') + key + (suffix || '');
+      option.text = value;
       optionGroup.appendChild(option);
     });
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+document.addEventListener('DOMContentLoaded', () => {
   /** @type HTMLOptGroupElement */
   populateOptionGroup('ogGreek', greek_map, '', ' ');
   populateOptionGroup('ogSubscripts', subscript_ASCII2UC_map, '_')
@@ -636,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* Microsoft Edge uses Alt+C to activate Copilot; work around this */
   if (/\bEdge?\b/.test(navigator.userAgent)) {
-    var copyButton = document.getElementById('btCopy');
+    const copyButton = document.getElementById('btCopy');
     copyButton.accessKey = 'o';
     copyButton.innerHTML = 'C<u>o</u>py';
   }
