@@ -383,7 +383,7 @@ var rxASCII2UC = jsx.regexp.RegExp(
   + '|\\\\(?<combining_macro>' + combining_map_alt + ')\\s(?<combining_arg>\\\\{(?<combining_arg_in_braces>.+?)\\\\}|.)'
   + '|\\s?(?<combining>' + combining_map_alt + ')'
   + '|(?<braket><(?<bra_content>[^=-\\s].*?)\\|(?:(?<braket_ket_content>.+?)>)?)'
-  + '|(?<ket>\\|(?<ket_content>[^-\\s].*?)>)'
+  + '|(?<ket>\\|(?<ket_content>[^-\\s|][^|]*?)>)'
   + '|(?<operator>!=|:=|=:|<<|>>|<=/=>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|\\.{3}|[*.])(?=\\s|$))'
   + '|(?:\\\\|\\b)(?<operator_macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)',
   "gs"
