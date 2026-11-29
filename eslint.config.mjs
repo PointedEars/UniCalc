@@ -16,7 +16,10 @@ export default [
   {
     files: ["**/*.js"],
     languageOptions: {
-      sourceType: "script"
+      sourceType: "script",
+      globals: {
+        jsx: "readonly"
+      }
     },
     plugins: {
       "@stylistic": stylistic,
