@@ -338,10 +338,7 @@ function toASCII (unicode)
  * @param {Object} map
  * @returns {string}
  */
-function toCharClassContent (map)
-{
-  return Object.keys(map).join('');
-}
+function toCharClassContent (map) { return Object.keys(map).join(''); }
 
 /**
  * Comparator to sort strings by length in descending order (longest first).
@@ -355,10 +352,7 @@ function toCharClassContent (map)
  *  a value greater than `0` if `b` is longer than `a`;
  *  `0` otherwise.
  */
-function sortByLengthDesc (a, b)
-{
-  return b.length - a.length;
-}
+function sortByLengthDesc (a, b) { return b.length - a.length; }
 
 /**
  * Convert the keys of an object to a RegExp alternation expression.
