@@ -72,6 +72,8 @@ const greek_map = {
 };
 
 const letterlike_map = {
+  'hbar': 'ℏ',    /* U+210F PLANCK CONSTANT OVER TWO PI */
+  'hslash': 'ℏ',  /* ditto */
   'imath': 'ⅈ'
 };
 
@@ -367,7 +369,7 @@ function toAlternation (map)
 
 const combining_map_alt = toAlternation(combining_map);
 const rxASCII2UC = jsx.regexp.RegExp(
-  '(?:^|\\s|\\\\)(?<letter_like>imath)'
+  '(?:^|\\s|\\\\)(?<letter_like>' + toAlternation(letterlike_map) + ')'
   + '|_(?<subscript>\\{(?<subscript_in_braces>.+?)\\}|(?<subscript_standalone>[^\\s*/(){}_,;.?!^\\][]+))'
   + '|\\^(?<superscript>\\{(?<superscript_in_braces>.+?)\\}|(?<superscript_standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
   + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
