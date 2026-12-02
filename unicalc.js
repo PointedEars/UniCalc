@@ -221,9 +221,10 @@ Object.switch = (obj) => {
   Object.keys(obj).forEach((key) => {
     const value = obj[key];
     if (value in switched) {
-      throw new jsx.object.ObjectError('A property with the name "' + value
-        + '" already exists and would be overwritten by switching property names and values.'
-        + ' This must be handled manually.');
+      throw new jsx.object.ObjectError(
+        `A property with the name "${value}" already exists`
+          + ' and would be overwritten by switching property names and values.'
+          + ' This must be handled manually.');
     }
 
     switched[value] = key;
@@ -290,7 +291,7 @@ function toASCII (unicode)
             return match;
           });
 
-        return "^{" + superscript + "}";
+        return `^{${superscript}}`;
       }
 
       if (groups["subscript"])
@@ -312,7 +313,7 @@ function toASCII (unicode)
             return match;
           });
 
-        return "_{" + subscript + "}";
+        return `_{${subscript}}`;
       }
 
       if (groups["greek"])
@@ -443,7 +444,7 @@ function toUnicode (ascii)
         {
           if (groups['subscript_in_braces'])
           {
-            return '_{' + toUnicode(subscript_ASCII) + '}';
+            return `_{${toUnicode(subscript_ASCII)}}`;
           }
 
           return '_' + subscript_ASCII;
@@ -491,7 +492,7 @@ function toUnicode (ascii)
         {
           if (groups['superscript_in_braces'])
           {
-            return '^{' + toUnicode(superscript_ASCII) + '}';
+            return `^{${toUnicode(superscript_ASCII)}}`;
           }
 
           return '^' + superscript_ASCII;
@@ -538,7 +539,7 @@ function toUnicode (ascii)
 
       if (groups['braket'])
       {
-        return '〈' + toUnicode(groups['bra_content']) + '|'
+        return `〈${toUnicode(groups['bra_content'])}|`
           + (groups['braket_ket_content']
               ? toUnicode(groups['braket_ket_content']) + '〉'
               : '');
@@ -546,7 +547,7 @@ function toUnicode (ascii)
 
       if (groups['ket'])
       {
-        return '|' + toUnicode(groups['ket_content']) + '〉';
+        return `|${toUnicode(groups['ket_content'])}〉`;
       }
 
       if (groups["operator"])
