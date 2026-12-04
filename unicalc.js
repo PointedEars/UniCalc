@@ -369,21 +369,29 @@ function toAlternation (map)
 }
 
 const combining_map_alt = toAlternation(combining_map);
-const rxASCII2UC = jsx.regexp.RegExp(
-  '(?:^|\\s|\\\\)(?<letter_like>' + toAlternation(letterlike_map) + ')'
-  + '|_(?<subscript>\\{(?<subscript_in_braces>.+?)\\}|(?<subscript_standalone>[^\\s*/(){}_,;.?!^\\][]+))'
-  + '|\\^(?<superscript>\\{(?<superscript_in_braces>.+?)\\}|(?<superscript_standalone>[^\\s*/(){}\\]\\[^_,;.?!]+))'
-  + '|(?:\\\\)?(?<greek>' + toAlternation(greek_map) + ')'
-  + '|\\\\(?<blackboard>[' + toCharClassContent(blackboard_map) + '])'
-  + '|\\\\(?<script>[' + toCharClassContent(script_map) + '])'
-  + '|\\b(?<root>(sq|cub)rt)\\b'
-  + '|\\\\(?<combining_macro>' + combining_map_alt + ')\\s(?<combining_arg>\\\\{(?<combining_arg_in_braces>.+?)\\\\}|.)'
-  + '|\\s?(?<combining>' + combining_map_alt + ')'
-  + '|(?<braket><(?<bra_content>[^=-\\s].*?)\\|(?:(?<braket_ket_content>.+?)>)?)'
-  + '|(?<ket>\\|(?<ket_content>[^-\\s|][^|]*?)>)'
-  + '|(?<operator>!=|:=|=:|<<|>>|<=/=>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\\|->|\\+-|-\\+|[-/]|(?<=^|\\s)(?:\\([+X]\\)|\\.{3}|[*.])(?=\\s|$))'
-  + '|(?:\\\\|\\b)(?<operator_macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)',
-  "gs"
+const rxASCII2UC = jsx.regexp.concat(
+  String.raw`(?:^|\s|\\)(?<letter_like>${toAlternation(letterlike_map)})`,
+  /|_(?<subscript>\{(?<subscript_in_braces>.+?)\}|(?<subscript_standalone>[^\s*/(){}_,;.?!^\][]+))/,
+  /|\^(?<superscript>\{(?<superscript_in_braces>.+?)\}|(?<superscript_standalone>[^\s*/(){}\]^_,;.?![]+))/,
+  String.raw`|(?:\\)?(?<greek>${toAlternation(greek_map)})`
+    + String.raw`|\\(?<blackboard>[${toCharClassContent(blackboard_map)}])`
+    + String.raw`|\\(?<script>[${toCharClassContent(script_map)}])`,
+  /|\b(?<root>(sq|cub)rt)\b/,
+  String.raw`|\\(?<combining_macro>${combining_map_alt})\s(?<combining_arg>\\{(?<combining_arg_in_braces>.+?)\\}|.)`
+    + String.raw`|\s?(?<combining>${combining_map_alt})`,
+  /|(?<braket><(?<bra_content>[^=-\s].*?)\|(?:(?<braket_ket_content>.+?)>)?)/,
+  /|(?<ket>\|(?<ket_content>[^-\s|][^|]*?)>)/,
+  /|(?<operator>!=|:=|=:|<<|>>|<=\/=>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\|->|\+-|-\+|[-/]|(?<=^|\s)(?:\([+X]\)|\.{3}|[*.])(?=\s|$))/,
+
+  /*
+    * NOTE: One argument has to be a reference to a `jsx.regexp.RegExp` object,
+    *       otherwise `concat()` does not call `jsx.regexp.RegExp`, and `groups`
+    *       is not defined.
+    */
+  jsx.regexp.RegExp(
+    /|(?:\\|\b)(?<operator_macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)/,
+    "gs"
+  )
 );
 
 /**
