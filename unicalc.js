@@ -1,4 +1,4 @@
-/* eslint-disable no-unused-vars */
+/* exported toASCII, updateUnicode, calc, insertSymbol */
 
 const _getDataObject = jsx.object.getDataObject;
 
@@ -592,6 +592,8 @@ function updateUnicode (asciiControl)
  */
 function calc (form)
 {
+  toASCII(form.elements["unicode"]);
+
   return !window.open(
     form.action + "?q=" + encodeURIComponent(form.elements["q"].value),
     form.target,
