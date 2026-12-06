@@ -1,10 +1,12 @@
-/* exported toASCII, updateUnicode, calc, insertSymbol */
-
 /* Imports */
 const _getDataObject = jsx.object.getDataObject;
 const _getProperty = jsx.object.getProperty;
 
 const _escape = jsx.regexp.escape;
+const _RegExp = jsx.regexp.RegExp;
+const _String = jsx.regexp.String;
+
+/* exported toASCII, updateUnicode, calc, insertSymbol */
 
 const blackboard_map = _getDataObject({
   'C': 'ℂ',
@@ -243,7 +245,7 @@ Object.switch = (obj) => {
 const subscript_UC2ASCII_map = Object.switch(subscript_ASCII2UC_map);
 const superscript_UC2ASCII_map = Object.switch(superscript_ASCII2UC_map);
 
-const rxUC2ASCII = jsx.regexp.RegExp(
+const rxUC2ASCII = _RegExp(
   "(?<operator>[−×∕])|(?<root>[√])|(?<delim>'+)"
   + "|(?<superscript>[⁰ⁱ¹²³\\u2074-\\u207e]+)"
   + "|(?<subscript>[\\u2080-\\u208e]+)"
@@ -252,7 +254,7 @@ const rxUC2ASCII = jsx.regexp.RegExp(
 
 function toASCII (unicode)
 {
-  const ascii = new jsx.regexp.String(unicode.value).replace(
+  const ascii = new _String(unicode.value).replace(
     rxUC2ASCII,
     function (match) {
       const groups = this.groups;
@@ -412,7 +414,7 @@ const rxASCII2UC = jsx.regexp.concat(
  */
 function toUnicode (ascii)
 {
-  const unicode = new jsx.regexp.String(ascii).replace(
+  const unicode = new _String(ascii).replace(
     rxASCII2UC,
     function (match) {
       const groups = this.groups;
@@ -427,8 +429,8 @@ function toUnicode (ascii)
         let subscript_all_converted = true;
 
         const subscript_ASCII = groups['subscript_in_braces'] || groups['subscript_standalone'];
-        const subscript_UC = jsx.regexp.String(subscript_ASCII).replace(
-          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
+        const subscript_UC = new _String(subscript_ASCII).replace(
+          new _RegExp('(?:\\\\)?(?<greek>beta)|.', 'gs'),
           function (subscriptMatch) {
             const groups = this.groups;
             const greek = groups['greek'];
@@ -475,8 +477,8 @@ function toUnicode (ascii)
         let superscript_all_converted = true;
 
         const superscript_ASCII = groups['superscript_in_braces'] || groups['superscript_standalone'];
-        const superscript_UC = new jsx.regexp.String(superscript_ASCII).replace(
-          new jsx.regexp.RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
+        const superscript_UC = new _String(superscript_ASCII).replace(
+          new _RegExp('(?:\\\\)?(?<greek>alpha|beta)|inf(?:ty)?|.', 'gs'),
           function (superscriptMatch) {
             const groups = this.groups;
             const greek = groups['greek'];
