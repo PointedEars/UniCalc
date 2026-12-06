@@ -1,6 +1,10 @@
 /* exported toASCII, updateUnicode, calc, insertSymbol */
 
+/* Imports */
 const _getDataObject = jsx.object.getDataObject;
+const _getProperty = jsx.object.getProperty;
+
+const _escape = jsx.regexp.escape;
 
 const blackboard_map = _getDataObject({
   'C': 'ℂ',
@@ -102,14 +106,17 @@ const operator_map = {
   '<=/=>': '⇎',
   '+-': '±',
   '-+': '∓',
-  '(+)': '⊕',
   "-": "−",
-  "*": "×",
-  '...': '…',
-  '.': '⋅',
-  '(X)': '⊗',
   "/": "∕", /* U+2215 DIVISION SLASH */
   '\\': '∖'
+};
+
+const operator_delimited_map = {
+  '.': '⋅',
+  "*": "×",
+  '...': '…',
+  '(+)': '⊕',
+  '(X)': '⊗',
 };
 
 const operator_macro_map = {
@@ -365,7 +372,8 @@ function sortByLengthDesc (a, b) { return b.length - a.length; }
  */
 function toAlternation (map)
 {
-  return Object.keys(map).sort(sortByLengthDesc).join('|');
+  return Object.keys(map).map(_escape)
+    .sort(sortByLengthDesc).join('|');
 }
 
 const combining_map_alt = toAlternation(combining_map);
@@ -381,15 +389,16 @@ const rxASCII2UC = jsx.regexp.concat(
     + String.raw`|\s?(?<combining>${combining_map_alt})`,
   /|(?<braket><(?<bra_content>[^=-\s].*?)\|(?:(?<braket_ket_content>.+?)>)?)/,
   /|(?<ket>\|(?<ket_content>[^-\s|][^|]*?)>)/,
-  /|(?<operator>!=|:=|=:|<<|>>|<=\/=>|<?=?=>|==|<==?|>=<?|<?-?->|<--?|\|->|\+-|-\+|[-/]|(?<=^|\s)(?:\([+X]\)|\.{3}|[*.])(?=\s|$))/,
+  String.raw`|(?<operator>${toAlternation(operator_map)}`
+    + String.raw`|(?<=^|\s)(?:${toAlternation(operator_delimited_map)})(?=\s|$))`,
 
   /*
     * NOTE: One argument has to be a reference to a `jsx.regexp.RegExp` object,
     *       otherwise `concat()` does not call `jsx.regexp.RegExp`, and `groups`
     *       is not defined.
     */
-  jsx.regexp.RegExp(
-    /|(?:\\|\b)(?<operator_macro>approx|and|Box|BigC[au]p|c[au]p|complement|del|emptyset|n?exists|false|forall|inf(?:(?:ini)?ty)?|int|(?:not ?)?in|nabla|neg|neq?|or|partial|nsubset(?:eq)?|subset(?:n?eq)?|sum|nsupset(?:eq)?|supset(?:n?eq)?|true)/,
+  _RegExp(
+    String.raw`|(?:\\|\b)(?<operator_macro>${toAlternation(operator_macro_map)})`,
     "gs"
   )
 );
@@ -410,7 +419,7 @@ function toUnicode (ascii)
 
       if (groups['letter_like'])
       {
-        return jsx.object.getProperty(letterlike_map, groups['letter_like']);
+        return _getProperty(letterlike_map, groups['letter_like']);
       }
 
       if (groups["subscript"])
@@ -516,12 +525,12 @@ function toUnicode (ascii)
 
       if (groups['blackboard'])
       {
-        return jsx.object.getProperty(blackboard_map, groups['blackboard']);
+        return _getProperty(blackboard_map, groups['blackboard']);
       }
 
       if (groups['script'])
       {
-        return jsx.object.getProperty(script_map, groups['script']);
+        return _getProperty(script_map, groups['script']);
       }
 
       if (groups["root"])
@@ -560,12 +569,13 @@ function toUnicode (ascii)
 
       if (groups["operator"])
       {
-        return jsx.object.getProperty(operator_map, groups["operator"]);
+        return _getProperty(operator_map, groups["operator"], false)
+          || _getProperty(operator_delimited_map, groups["operator"]);
       }
 
       if (groups['operator_macro'])
       {
-        return jsx.object.getProperty(operator_macro_map, groups['operator_macro']);
+        return _getProperty(operator_macro_map, groups['operator_macro']);
       }
 
       return match;
